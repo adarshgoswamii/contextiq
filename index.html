@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ContextIQ | Document retrieval</title><meta name="description" content="Search local documents and inspect source passages.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#workspace">Skip to workspace</a>
+  <header><div class="wrap header"><a href="./" class="brand">ContextIQ</a><a href="https://github.com/adarshgoswamii/contextiq">Source code</a></div></header>
+  <main class="wrap" id="workspace" tabindex="-1">
+    <h1>Document retrieval</h1>
+    <p class="lede">Ask a question and inspect matching passages from the indexed documents.</p>
+    <p class="muted">Offline keyword retrieval. The workspace shows source excerpts and starts with synthetic documents.</p>
+    <div class="workspace">
+      <section aria-labelledby="retrieval-heading" class="retrieval">
+        <h2 id="retrieval-heading">Ask or search</h2>
+        <form id="search-form">
+          <label>Question or keywords<input type="search" id="query" maxlength="180" required placeholder="How long are backups retained?"></label>
+          <button type="submit">Search sources</button>
+        </form>
+        <div id="suggestions" aria-label="Example questions">
+          <button type="button" class="secondary">How long is database backup retention?</button>
+          <button type="button" class="secondary">Who approves a new supplier?</button>
+        </div>
+        <p id="result-status" role="status" class="muted">Search to see matching source passages.</p>
+        <ol id="conversation"></ol>
+      </section>
+      <aside aria-labelledby="documents-heading">
+        <h2 id="documents-heading">Sources</h2>
+        <ul id="documents"></ul>
+        <details><summary>Add a document</summary>
+          <form id="document-form">
+            <label>Title<input id="title" maxlength="100" required></label>
+            <label>Plain text or Markdown file<input type="file" id="file" accept=".txt,.md,text/plain,text/markdown"></label>
+            <label>Document text<textarea id="content" rows="5" maxlength="60000"></textarea></label>
+            <button type="submit" id="index">Index document</button>
+          </form>
+        </details>
+        <p class="muted storage">Added documents stay in this tab and clear on reload.</p>
+        <p id="document-status" role="status" class="feedback"></p>
+      </aside>
+    </div>
+  </main>
+  <dialog id="source-dialog" aria-labelledby="source-title">
+    <form method="dialog"><h2 id="source-title"></h2><button class="secondary" autofocus>Close source</button></form>
+    <p id="source-meta" class="muted"></p><blockquote id="source-text"></blockquote>
+  </dialog>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>
