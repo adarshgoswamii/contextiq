@@ -16,7 +16,7 @@ h2 { margin-bottom: .6rem; font-size: 1.18rem; }
 h3 { font-size: 1.05rem; }
 .lede { margin-block: .5rem .2rem; }
 .muted { color: #4a6369; font-size: .86rem; }
-.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.45fr); gap: .9rem; align-items: start; margin-top: 1.15rem; }
+.workspace { display: grid; grid-template-columns: minmax(0, 2.45fr) minmax(0, 1fr); gap: .9rem; align-items: start; margin-top: 1.15rem; }
 aside, .retrieval { background: white; border: 1px solid var(--line); border-radius: .45rem; padding: 1rem; overflow-wrap: anywhere; min-width: 0; }
 #documents, #conversation { list-style: none; padding: 0; margin: 0; }
 #documents li { margin-bottom: .4rem; }

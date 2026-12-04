@@ -12,6 +12,8 @@ python3 -m http.server 3006 --bind 127.0.0.1
 
 Open `http://127.0.0.1:3006/`. No account, model download or API key is required. The demo starts with three synthetic documents. Added documents stay in the browser tab and clear on reload.
 
+Search is the first control group on desktop and mobile. For a quick check, ask “How long is database backup retention?” and open the source beneath the leading passage.
+
 ## Retrieval
 
 Documents are split into passages of up to 75 whitespace-delimited words with a 12-word overlap. Indexing tokenizes passages with Unicode normalization. A BM25 scorer ranks passages by query term frequency, corpus frequency and passage length. The result is an extract from the source, with no generated text. Searches are independent turns and do not infer context from previous questions.

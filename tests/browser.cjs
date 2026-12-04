@@ -34,6 +34,9 @@ test("retrieves cited sample and uploaded passages in the browser", async () => 
     await page.getByRole("button", { name: "Search sources" }).click();
     await turn.getByText("No matching passages.", { exact: false }).waitFor();
     await page.setViewportSize({ width: 390, height: 844 });
+    const search = await page.getByRole("heading", { name: "Ask or search" }).boundingBox();
+    const sources = await page.getByRole("heading", { name: "Sources" }).boundingBox();
+    assert.ok(search.y < sources.y);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.setViewportSize({ width: 320, height: 844 });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
