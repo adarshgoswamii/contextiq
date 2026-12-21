@@ -20,6 +20,20 @@ Documents are split into passages of up to 75 whitespace-delimited words with a 
 
 The workspace accepts up to 12 documents with 60,000 characters per document. Its tests use six predefined sample questions with expected first-ranked documents and exact supporting phrases. This is a small regression set. It does not estimate general retrieval quality on unseen documents. Lexical retrieval can miss paraphrases and does not resolve conflicting passages. PDF extraction, embeddings, vector retrieval and generation are future work.
 
+## How search scales
+
+Each indexed term points to the passages containing it and their precomputed BM25 weights. Search visits only the lists for distinct query terms and keeps the best three matches, breaking ties by document ID and passage number. Uploading a document rebuilds the index because corpus statistics change. Common terms can still touch every passage.
+
+Run `node tests/benchmark.mjs` to measure index construction and two synthetic query workloads. To compare with the previous full scan from a Git checkout, run:
+
+```sh
+baseline=$(mktemp -d)
+git show ae6a411785b385bf67cf6425c3efb6758a8e345c:retrieval.mjs > "$baseline/retrieval.mjs"
+node tests/benchmark.mjs "$baseline/retrieval.mjs"
+```
+
+The comparison checks exact result equality before timing nine batches of 1,000 queries each. The median measures warm in-process retrieval on generated text, excluding file reading, indexing and rendering. Timings depend on hardware and runtime.
+
 ## Verify
 
 ```sh

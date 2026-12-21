@@ -37,35 +37,51 @@ export function chunkDocument(document) {
   return chunks;
 }
 
+function compareHits(a, b) {
+  return b.score - a.score || a.id - b.id || a.index - b.index;
+}
+
 export function buildIndex(documents) {
-  const frequencies = new Map();
+  const chunks = documents.flatMap(chunkDocument);
+  const postings = new Map();
   let totalLength = 0;
-  const entries = documents.flatMap(chunkDocument).map(chunk => {
+  for (const chunk of chunks) {
     const terms = tokenize(chunk.text);
+    totalLength += terms.length;
     const counts = new Map();
     for (const term of terms) counts.set(term, (counts.get(term) ?? 0) + 1);
-    for (const term of counts.keys()) frequencies.set(term, (frequencies.get(term) ?? 0) + 1);
-    totalLength += terms.length;
-    return { chunk, counts, length: terms.length };
-  });
-  const average = totalLength / Math.max(entries.length, 1) || 1;
+    for (const [term, frequency] of counts) {
+      if (!postings.has(term)) postings.set(term, []);
+      postings.get(term).push({ chunk, frequency, length: terms.length, weight: 0 });
+    }
+  }
+
+  // The corpus is fixed until the next upload, so compute BM25 contributions once.
+  const average = totalLength / Math.max(chunks.length, 1) || 1;
+  for (const list of postings.values()) {
+    const idf = Math.log(1 + (chunks.length - list.length + 0.5) / (list.length + 0.5));
+    for (const posting of list) {
+      const { frequency, length } = posting;
+      const normalization = 1.2 * (0.25 + 0.75 * length / average);
+      posting.weight = idf * frequency * 2.2 / (frequency + normalization);
+    }
+  }
 
   return query => {
-    const terms = new Set(tokenize(query));
-    const ranked = [];
-    for (const { chunk, counts, length } of entries) {
-      let score = 0;
-      for (const term of terms) {
-        const frequency = counts.get(term);
-        if (!frequency) continue;
-        const documentFrequency = frequencies.get(term);
-        const idf = Math.log(1 + (entries.length - documentFrequency + 0.5) / (documentFrequency + 0.5));
-        const normalization = 1.2 * (0.25 + 0.75 * length / average);
-        score += idf * frequency * 2.2 / (frequency + normalization);
+    const scores = new Map();
+    for (const term of new Set(tokenize(query))) {
+      for (const { chunk, weight } of postings.get(term) ?? []) {
+        scores.set(chunk, (scores.get(chunk) ?? 0) + weight);
       }
-      if (score > 0) ranked.push({ ...chunk, score });
     }
-    return ranked.sort((left, right) => right.score - left.score || left.id - right.id || left.index - right.index)
-      .slice(0, 3);
+    const best = [];
+    for (const [chunk, score] of scores) {
+      const hit = { ...chunk, score };
+      if (best.length === 3 && compareHits(hit, best[2]) >= 0) continue;
+      best.push(hit);
+      best.sort(compareHits);
+      if (best.length > 3) best.pop();
+    }
+    return best;
   };
 }
