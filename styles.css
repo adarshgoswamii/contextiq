@@ -42,3 +42,6 @@ dialog { width: min(100% - 2rem, 40rem); max-height: 85vh; padding: 1rem; border
 dialog form { justify-content: space-between; align-items: start; }
 dialog::backdrop { background: rgb(24 55 68 / 58%); }
 @media (max-width: 43rem) { .workspace { grid-template-columns: minmax(0, 1fr); } }
+.answer { margin-top: .7rem; padding: .85rem; background: #e2f2ee; border-radius: .4rem; overflow-wrap: anywhere; }
+.answer p { margin-block: .4rem; }
+.answer button:disabled { opacity: .7; cursor: progress; }

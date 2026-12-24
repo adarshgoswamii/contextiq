@@ -1,3 +1,4 @@
+import { generateAnswer } from "./answers.mjs";
 import { buildIndex, makeDocument, tokenize } from "./retrieval.mjs";
 import { samples } from "./samples.mjs";
 
@@ -71,6 +72,9 @@ function runSearch(rawQuery) {
   const results = search(query);
   const turn = element("li", null, "turn");
   turn.append(element("h3", query));
+  if (results.length && ["localhost", "127.0.0.1"].includes(location.hostname)) {
+    turn.append(answerPanel(query, results));
+  }
   for (const result of results) {
     const article = element("article");
     const range = `Passage ${result.index} · words ${result.from}–${result.to}`;
@@ -103,3 +107,32 @@ for (const button of $("suggestions").querySelectorAll("button")) {
   });
 }
 renderSources();
+
+function answerPanel(query, results) {
+  const panel = element("div", null, "answer");
+  const action = element("button", "Generate local answer");
+  const status = element("p", "Sends this question and the matching excerpts to Ollama on this device.", "muted");
+  status.setAttribute("role", "status");
+  panel.append(action, status);
+  action.onclick = async () => {
+    action.disabled = true;
+    status.textContent = "Reading passages with Qwen 2.5…";
+    try {
+      const result = await generateAnswer(query, results);
+      if (!result) {
+        status.textContent = "No verified quote available. Review the passages below.";
+        return;
+      }
+      const hit = results[result.index];
+      action.remove();
+      status.textContent = "Qwen 2.5 · Check the answer against the quoted evidence.";
+      panel.append(element("p", result.answer), element("blockquote", result.quote),
+        viewButton(hit.title, hit.text, `Passage ${hit.index} · words ${hit.from}–${hit.to}`, "View evidence · " + hit.title));
+    } catch {
+      status.textContent = "No complete answer. Start Ollama with qwen2.5:3b installed and retry, or use the passages below.";
+    } finally {
+      action.disabled = false;
+    }
+  };
+  return panel;
+}

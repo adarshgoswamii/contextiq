@@ -11,7 +11,7 @@
   <main class="wrap" id="workspace" tabindex="-1">
     <h1>Document retrieval</h1>
     <p class="lede">Ask a question and inspect matching passages from the indexed documents.</p>
-    <p class="muted">Offline keyword retrieval. The workspace shows source excerpts and starts with synthetic documents.</p>
+    <p class="muted">Search runs in your browser. Run locally with Ollama for optional AI answers.</p>
     <div class="workspace">
       <section aria-labelledby="retrieval-heading" class="retrieval">
         <h2 id="retrieval-heading">Ask or search</h2>
@@ -37,7 +37,7 @@
             <button type="submit" id="index">Index document</button>
           </form>
         </details>
-        <p class="muted storage">Added documents stay in this tab and clear on reload.</p>
+        <p class="muted storage">Reloading clears the index. Optional AI answers share matched excerpts with local Ollama.</p>
         <p id="document-status" role="status" class="feedback"></p>
       </aside>
     </div>

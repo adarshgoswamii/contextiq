@@ -46,3 +46,33 @@ test("retrieves cited sample and uploaded passages in the browser", async () => 
     await browser.close();
   }
 });
+
+test("local answers are opt-in and link back to evidence", async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  try {
+    const page = await browser.newPage({ viewport: { width: 320, height: 800 } });
+    page.setDefaultTimeout(5000);
+    let calls = 0;
+    await page.route("http://127.0.0.1:11434/api/chat", route => {
+      calls++;
+      if (calls === 1) return route.abort();
+      return route.fulfill({ json: { done: true, message: { content: JSON.stringify({
+        source: 1, answer: "Thirty days.", quote: "Database backup retention is thirty days.",
+      }) } } });
+    });
+    await page.goto(process.env.CONTEXTIQ_URL || "http://127.0.0.1:3006/");
+    await page.locator("#suggestions button").first().click();
+    const button = page.getByRole("button", { name: "Generate local answer" });
+    await button.waitFor();
+    assert.equal(calls, 0);
+    await button.click();
+    await page.getByText(/No complete answer/).waitFor();
+    await button.click();
+    await page.getByText("Thirty days.", { exact: true }).waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.getByRole("button", { name: /View evidence/ }).click();
+    assert.match(await page.locator("dialog blockquote").textContent(), /retention is thirty days/);
+  } finally {
+    await browser.close();
+  }
+});
